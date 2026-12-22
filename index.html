@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06b6d4" />
+  <meta name="description" content="PWA 100% sin servidores alojada en GitHub Pages. Diagnostica y repara archivos MP3 para estéreos de auto directamente en tu navegador." />
+  <title>CarAudio Fixer — Reparador MP3 para Auto (100% Navegador)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="CarAudio Fixer" class="brand-icon" />
+        <div>
+          <div class="brand-title">
+            CarAudio Fixer
+            <span class="version-pill">v1.1.0 · PWA</span>
+          </div>
+          <div class="brand-subtitle">Normalizador MP3 Universal para estéreos y memorias USB de automóvil</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="privacy-badge" title="Arquitectura 100% estática para GitHub Pages: ningún archivo se sube a ningún servidor">
+          <span id="networkBadgeDot" class="dot-online"></span>
+          <span id="networkBadgeText">Sin Servidor · 100% Navegador</span>
+        </div>
+        <button id="btnInstallPwa" class="btn btn-primary btn-sm hidden">Instalar App</button>
+      </div>
+    </header>
+
+    <!-- Serverless Guarantee Banner -->
+    <div class="serverless-banner">
+      <div>
+        <strong>Arquitectura 100% Client-Side (GitHub Pages):</strong>
+        Tus canciones nunca se suben a Internet. El diagnóstico binario, la recodificación MP3 en segundo plano (Web Worker) y el empaquetado ZIP ocurren íntegramente en la memoria de tu dispositivo, incluso sin conexión.
+      </div>
+      <span class="serverless-pill">0 Servidores · 0 Subidas</span>
+    </div>
+
+    <!-- Main Grid: Dropzone + Car Preset Config -->
+    <section class="grid-top">
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Zona para arrastrar y soltar archivos de audio">
+        <div class="dropzone-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <h2>Arrastra aquí tus MP3 que el auto no reconoce</h2>
+        <p>Acepta archivos sueltos o carpetas USB enteras (MP3 VBR, 48 kHz, ID3v2.4, falsos MP3, WAV, M4A, OGG, FLAC) y los repara localmente.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button id="btnSelectFiles" type="button" class="btn btn-primary">Seleccionar archivos</button>
+          <button id="btnSelectFolder" type="button" class="btn btn-ghost">Seleccionar carpeta USB</button>
+          <button id="btnLoadDemo" type="button" class="btn btn-ghost">Cargar pista de prueba con fallos</button>
+        </div>
+        <input id="fileInput" type="file" multiple accept=".mp3,.wav,.m4a,.aac,.ogg,.opus,.flac,audio/*" class="hidden" />
+        <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden" />
+      </div>
+
+      <aside class="card">
+        <div class="settings-header">
+          <h3>Perfil Estéreo Auto</h3>
+          <span class="preset-tag">Máxima compatibilidad</span>
+        </div>
+
+        <div class="form-group">
+          <label for="optBitrate">Calidad Bitrate Constante (CBR)</label>
+          <select id="optBitrate" class="select-input">
+            <option value="128">128 kbps CBR (Ultra compatible / Ligero)</option>
+            <option value="192" selected>192 kbps CBR (Recomendado Estéreo Auto)</option>
+            <option value="320">320 kbps CBR (Máxima fidelidad)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="optChannels">Canales y Frecuencia</label>
+          <select id="optChannels" class="select-input">
+            <option value="stereo" selected>Estéreo · 44.100 Hz (Estándar CD/USB)</option>
+            <option value="mono">Mono · 44.100 Hz</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="optCleanNames" checked />
+          <span>Limpiar nombres para USB FAT32 (quitar acentos, emojis y símbolos raros)</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="optWriteId3" checked />
+          <span>Reemplazar etiquetas y portadas pesadas por cabecera limpia <strong>ID3v2.3</strong></span>
+        </label>
+      </aside>
+    </section>
+
+    <!-- Queue & Diagnosis Card -->
+    <section class="card">
+      <div class="queue-header">
+        <div class="queue-stats">
+          <span id="statTotal" class="stat-chip">Archivos: 0</span>
+          <span id="statIssues" class="stat-chip">Con problemas: 0</span>
+          <span id="statFixed" class="stat-chip">Reparados: 0</span>
+        </div>
+        <div class="queue-actions">
+          <button id="btnFixAll" class="btn btn-primary" disabled>Reparar todos</button>
+          <button id="btnDownloadZip" class="btn btn-success" disabled>Descargar ZIP para USB</button>
+          <button id="btnClearQueue" class="btn btn-ghost" disabled>Limpiar lista</button>
+        </div>
+      </div>
+
+      <div id="fileList" class="file-list"></div>
+    </section>
+
+    <!-- Educational Info Cards -->
+    <section class="why-grid">
+      <div class="why-card">
+        <h4>1. Adiós a los "Falsos MP3"</h4>
+        <p>Muchas herramientas guardan audio AAC/Opus con extensión .mp3. Aquí se decodifica y recodifica a MPEG-1 Layer III auténtico.</p>
+      </div>
+      <div class="why-card">
+        <h4>2. De VBR / 48 kHz a CBR 44.1 kHz</h4>
+        <p>Los chips de radios de coche suelen saltar pistas a 48 kHz o con bitrate variable. Forzamos CBR a 44.1 kHz.</p>
+      </div>
+      <div class="why-card">
+        <h4>3. Limpieza de ID3v2.4 y Portadas</h4>
+        <p>Las carátulas incrustadas de alta resolución bloquean lectores USB. Escribimos etiquetas ID3v2.3 ligeras en Latin-1.</p>
+      </div>
+      <div class="why-card">
+        <h4>4. Nombres Seguros FAT32</h4>
+        <p>Eliminamos tildes, eñes, emojis y longitudes mayores de 64 caracteres que hacen invisibles las canciones en el coche.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Respaldo lamejs para hilo principal (el Web Worker también lo carga y el Service Worker lo cachea offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

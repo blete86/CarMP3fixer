@@ -1,0 +1,30 @@
+{
+  "name": "CarAudio Fixer — Reparador MP3 para Auto",
+  "short_name": "CarAudio Fixer",
+  "description": "PWA 100% sin servidores (Client-Side) para GitHub Pages. Diagnostica y convierte audio a MP3 CBR 44.1 kHz con ID3v2.3 compatible con estéreos de coche.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#06b6d4",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
